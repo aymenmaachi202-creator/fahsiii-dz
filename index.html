@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06050b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فحصي | AutoCheck DZ">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>فحصي | AutoCheck DZ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+<div class="brand">
+  <button class="sm" id="bk" style="display:none" title="الرجوع للصفحة السابقة">→ رجوع</button>
+  <div class="logo-box">
+    <svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true">
+      <defs>
+        <linearGradient id="hShield" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8b5cf6"/>
+          <stop offset="50%" stop-color="#ec4899"/>
+          <stop offset="100%" stop-color="#22d3c5"/>
+        </linearGradient>
+      </defs>
+      <path d="M256 44 L434 114 V248 C434 364 358 444 256 476 C154 444 78 364 78 248 V114 Z" fill="url(#hShield)"/>
+      <path d="M256 72 L408 132 V248 C408 348 342 418 256 446 C170 418 104 348 104 248 V132 Z" fill="#090712"/>
+      <path d="M174 272 L232 330 L352 192" fill="none" stroke="#22d3c5" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div><h1 id="brandTitle">فحصي</h1><small>AUTOCHECK DZ</small></div>
+</div>
+<div class="hb">
+  <div class="lang-switch" id="langHeader" role="group" aria-label="تبديل اللغة / Switch Language">
+    <button type="button" data-lang="ar" class="on">العربية</button>
+    <button type="button" data-lang="en">English</button>
+  </div>
+  <button class="sm vid-pill" id="openVid">🎬 شرح التطبيق</button>
+  <button class="sm" id="bell" style="display:none">🔔<span id="bc"></span></button>
+  <button class="sm" id="who" style="display:none" title="الملف الشخصي والإعدادات"></button>
+  <button class="sm" id="out" style="display:none">⎋ خروج</button>
+  <button class="sm install-pill" id="inst">📲 تثبيت</button>
+  <button class="sm" id="rst" style="display:none">↺ جديد</button>
+</div>
+</header>
+
+<main>
+<!-- 1. بيانات السيارة (الفاحص) -->
+<section class="pn" id="t-car">
+<div class="ph"><h2 id="hCar">🚗 بيانات السيارة</h2><p id="pCar">أدخل أو راجع بيانات السيارة قيد الفحص، أو جرّب سيناريو جاهزاً:</p></div>
+<div class="sc" id="sc"></div>
+<div class="fg">
+<div class="f full"><label for="m" id="lblM">الماركة والموديل</label><input id="m" placeholder="مثال: رينو كليو 4"></div>
+<div class="f"><label for="y" id="lblY">سنة الصنع</label><select id="y"></select></div>
+<div class="f"><label for="km" id="lblKm">المسافة المقطوعة (كم)</label><input id="km" type="number" inputmode="numeric" placeholder="120000"></div>
+<div class="f"><label for="w" id="lblW">الولاية (69)</label><select id="w"></select></div>
+<div class="f"><label for="fu" id="lblFu">الوقود</label><select id="fu"><option value="بنزين">بنزين / Petrol</option><option value="ديزل">ديزل / Diesel</option><option value="GPL">GPL / LPG</option><option value="هجين">هجين / Hybrid</option></select></div>
+<div class="f full"><label for="vin" id="lblVin">رقم الهيكل VIN (اختياري)</label><input id="vin" dir="ltr" maxlength="17" placeholder="17 خانة / 17 chars"></div>
+</div>
+<div class="row"><button class="btn" id="btnNextBody" data-go="t-body">التالي: مخطط الهيكل ←</button></div>
+</section>
+
+<!-- 2. مخطط الهيكل (الفاحص) -->
+<section class="pn" id="t-body">
+<div class="ph"><h2 id="hBody">🎯 مخطط الهيكل التفاعلي</h2><p id="pBody">انقر على أي جزء ليتغير وضعه وتُحتسب تكلفة الإصلاح التقديرية بالدينار.</p></div>
+<svg class="car" id="svg" viewBox="0 0 200 372" role="group" aria-label="مخطط السيارة من الأعلى"></svg>
+<div class="leg" id="leg"></div>
+<div class="kp"><div><span id="kPart">الجزء المحدد</span><b id="zsel">—</b></div><div><span id="kRepair">إصلاحات الهيكل</span><b id="zcost">0 دج</b></div></div>
+<div class="row"><button class="btn" id="btnNextChk" data-go="t-chk">التالي: نقاط الفحص ←</button></div>
+</section>
+
+<!-- 3. نقاط الفحص (الفاحص) -->
+<section class="pn" id="t-chk">
+<div class="ph"><h2 id="hChk">✅ 25 نقطة فحص · 5 محاور</h2><p id="pChk">✓ سليم · ! ملاحظة · ✗ مشكلة. النقاط المعلّمة بـ«حرجة» قد تُوقف الصفقة.</p></div>
+<div id="axs"></div>
+<div class="row"><button class="btn" id="btnNextPho" data-go="t-pho">التالي: الصور ←</button></div>
+</section>
+
+<!-- 4. الصور (الفاحص) -->
+<section class="pn" id="t-pho">
+<div class="ph"><h2 id="hPho">📷 صور السيارة (360°)</h2><p id="pPho">صوّر 18 زاوية: الخارج والداخل والأسفل والمحرك. تُحفظ على جهازك فقط.</p></div>
+<div class="ph-g" id="pg"></div>
+<div class="row"><button class="btn" id="v360">▶ عرض دوّار 360°</button><button class="btn alt" id="btnNextFee" data-go="t-fee">التالي: ثمن الفحص ←</button></div>
+<p style="color:var(--mu);font-size:.8rem;margin-top:8px" id="pc"></p>
+</section>
+
+<!-- 5. خانة ثمن الفحص / الخدمة لدى الفاحص -->
+<section class="pn" id="t-fee">
+<div class="ph"><h2 id="hFee">💵 ثمن الفحص / عمل الفاحص</h2><p id="pFee">أدخل ثمن الخدمة أو الفحص الكلي المستحق (بالدينار الجزائري). هذا الحقل إلزامي لإتمام التقرير والمصادقة عليه.</p></div>
+<div class="alert" id="al"></div>
+<div class="fee-box">
+  <div class="kp" style="margin-top:0">
+    <div><span id="kJob">الطلب الحالي</span><b id="fjob">—</b></div>
+    <div><span id="kRef">تسعيرة الخدمة المرجعية</span><b id="fref" style="color:var(--em)">—</b></div>
+  </div>
+  <div class="f" style="margin-top:10px">
+    <label for="ifee" id="lblIfee">ثمن الفحص / الخدمة الكلي (دج) <span style="color:var(--bad)">*</span></label>
+    <input id="ifee" type="number" inputmode="numeric" min="100" step="100" placeholder="3500">
+    <small id="sIfee" style="color:var(--mu)">يُدرج هذا المبلغ في التقرير النهائي وتتحقق منه المؤسسة قبل المصادقة وإرساله للزبون.</small>
+  </div>
+  <div class="row">
+    <button class="btn alt" type="button" id="useRefFee">اعتماد التسعيرة المرجعية</button>
+    <button class="btn" id="btnNextRep" data-go="t-rep">التالي: معاينة التقرير وإرساله ←</button>
+  </div>
+</div>
+</section>
+
+<!-- 6. التقرير النهائي (الفاحص) -->
+<section class="pn" id="t-rep">
+<div class="ph"><h2 id="hRep">📄 التقرير النهائي</h2><p id="pRep">تأكد من إدخال ثمن عمل الفاحص وملاحظاتك، ثم احفظ المسودة أو أرسل التقرير للمؤسسة للمصادقة عليه.</p></div>
+<div class="fg" style="margin-bottom:10px">
+  <div class="f"><label for="rfee" id="lblRfee">ثمن عمل الفاحص (دج) <span style="color:var(--bad)">*</span></label><input id="rfee" type="number" inputmode="numeric" min="100" step="100" placeholder="3500"></div>
+  <div class="f"><label for="inote" id="lblInote">ملاحظات الفاحص (تظهر في التقرير)</label><input id="inote" placeholder="خلاصة رأيك الفني..."></div>
+</div>
+<pre id="rp"></pre>
+<div class="row">
+  <button class="btn" id="sv">📤 إرسال للمؤسسة للمصادقة</button>
+  <button class="btn alt" id="svDraft">💾 حفظ التقرير (مسودة)</button>
+  <button class="btn alt" id="dlRep">⬇ تنزيل ملف</button>
+  <button class="btn alt" id="cp">📋 نسخ</button>
+  <button class="btn alt" id="pr">🖨 طباعة / PDF</button>
+  <button class="btn wa" id="wa">WhatsApp</button>
+</div>
+</section>
+
+<!-- 7. لوحة المالك المبسطة (الإدارة / المؤسسة) -->
+<section class="pn" id="t-own">
+<div class="ph"><h2 id="hOwn">👑 لوحة المالك (المؤسسة)</h2><p id="pOwn">إدارة مبسطة: قبول الطلبات وتوجيهها للفاحصين، وتدقيق التقارير والمصادقة عليها.</p></div>
+<div class="kp" id="ok"></div>
+
+<h3 id="hOwnAct">⚡ طلبات تحتاج إجراءً الآن</h3>
+<div id="oq"></div>
+
+<h3 id="hOwnUsr" style="margin-top:14px">🆕 حسابات بانتظار الموافقة</h3>
+<div id="uq"></div>
+
+<h3 id="hOwnLog" style="margin-top:14px">📋 سجل الطلبات والتوجيه السريع</h3>
+<div class="tw">
+  <table>
+    <thead><tr><th id="thId">الرقم</th><th id="thCar">السيارة والزبون</th><th id="thSt">الحالة</th><th id="thRt">توجيه للفاحص</th></tr></thead>
+    <tbody id="orw"></tbody>
+  </table>
+</div>
+
+<div class="row">
+  <button class="btn alt" id="btnAllOrd" data-go="t-ord">📥 كل الطلبات</button>
+  <button class="btn alt" id="btnAllUsr" data-go="t-usr">👥 المستخدمون</button>
+  <button class="btn alt" id="csv">📋 نسخ CSV</button>
+  <button class="btn alt" id="pin">🔑 كلمة السر</button>
+</div>
+</section>
+
+<!-- 8. طلب فحص جديد (الزبون) -->
+<section class="pn" id="t-req">
+<div class="ph"><h2 id="hReq">📝 طلب فحص جديد</h2><p id="pReq">أدخل بيانات السيارة ومكان اللقاء، وسيُراجع الطلب ويُوجّه إلى فاحص معتمد.</p></div>
+<div class="fg">
+<div class="f full"><label for="rm" id="lblRm">الماركة والموديل</label><input id="rm" placeholder="مثال: رينو كليو 4"></div>
+<div class="f"><label for="ry" id="lblRy">سنة الصنع</label><select id="ry"></select></div>
+<div class="f"><label for="rw" id="lblRw">الولاية</label><select id="rw"></select></div>
+<div class="f full"><label for="rs" id="lblRs">نوع الخدمة</label><select id="rs"></select></div>
+<div class="f full"><label for="rn" id="lblRn">ملاحظات إضافية (اختياري)</label><input id="rn" placeholder="تفاصيل أخرى تهم الفاحص..."></div>
+<div class="f full"><label for="rpl" id="lblRpl">📍 اسم مكان اللقاء / الفحص (مثال: أمام مسجد النور، حي 5 جويلية)</label><input id="rpl"></div>
+<div class="f full"><label for="rmap" id="lblRmap">رابط الموقع على خرائط غوغل (اختياري)</label><input id="rmap" dir="ltr" placeholder="https://maps.app.goo.gl/..."></div>
+<div class="f full"><div class="row" style="margin:0"><button class="btn alt" id="rgeo" type="button">📍 استخدم موقعي الحالي</button></div><small id="rgs" style="color:var(--em)"></small></div>
+<div class="f"><label for="rdt" id="lblRdt">الموعد المناسب</label><input id="rdt" type="datetime-local"></div>
+<div class="f"><label for="rcp" id="lblRcp">طريقة التنسيق</label><select id="rcp"><option value="call">اتصال هاتفي للاتفاق على المكان</option><option value="map">الاعتماد على الموقع المرسل</option></select></div>
+</div>
+<div class="row"><button class="btn" id="rsub">إرسال الطلب ✓</button></div>
+</section>
+
+<!-- 9. طلباتي (الزبون) -->
+<section class="pn" id="t-my"><div class="ph"><h2 id="hMy">📂 طلباتي</h2><p id="pMy">تابع حالة طلباتك واطّلع على تقرير الفحص الموثّق عند مصادقة المؤسسة عليه.</p></div><div id="myl"></div><div class="row"><button class="btn alt" id="btnNewReq" data-go="t-req">+ طلب جديد</button></div></section>
+
+<!-- 10. مهامي (الفاحص) -->
+<section class="pn" id="t-job"><div class="ph"><h2 id="hJob">🧰 مهامي</h2><p id="pJob">الطلبات الموجّهة إليك. اقبل الطلب، أنجز الفحص وحدد ثمن الخدمة، ثم أرسل التقرير للمؤسسة للمصادقة.</p></div><div id="jbl"></div></section>
+
+<!-- 11. إدارة الطلبات (المؤسسة) -->
+<section class="pn" id="t-ord"><div class="ph"><h2 id="hOrd">📥 إدارة الطلبات والمصادقة</h2><p id="pOrd">قبول الطلب ← توجيه سلس للفاحص ← قبول الفاحص ← تدقيق التقرير وثمن الفحص ← المصادقة والإرسال للزبون.</p></div><div id="odl"></div>
+<h3 id="hBroadcast" style="margin-top:16px">📣 إرسال إشعار جماعي</h3><div class="fg"><div class="f"><label for="bt" id="lblBt">إلى</label><select id="bt"><option value="all">الجميع / All</option><option value="client">طالبو الخدمة / Clients</option><option value="provider">مقدّمو الخدمة / Examiners</option></select></div><div class="f"><label for="bm" id="lblBm">الرسالة</label><input id="bm"></div></div><div class="row"><button class="btn" id="bsn">إرسال</button></div></section>
+
+<!-- 12. التقييمات والاستفسارات والمستخدمون -->
+<section class="pn" id="t-rv">
+  <div class="ph"><h2 id="hRv">⭐ التقييمات والمراجعات والتوصية</h2><p id="pRv">نجوم وتعليقات وتوصيات الزبائن والفاحصين حول جودة الخدمة.</p></div>
+  <div class="oc" style="border-color:var(--em);margin-bottom:14px">
+    <b id="bAddRv">💬 أضف تقييمك وتعليقك العام حول الخدمة</b>
+    <small id="sAddRv">رأيك يساعد الآخرين في اختيار فحصي والتوصية بالخدمة.</small>
+    <div class="rt">
+      <select id="grv_s" aria-label="التقييم بالنجوم">
+        <option value="5">★★★★★ (5/5)</option>
+        <option value="4">★★★★☆ (4/5)</option>
+        <option value="3">★★★☆☆ (3/5)</option>
+        <option value="2">★★☆☆☆ (2/5)</option>
+        <option value="1">★☆☆☆☆ (1/5)</option>
+      </select>
+      <input id="grv_t" placeholder="اكتب تعليقك وتجربتك مع الخدمة...">
+      <label style="width:100%;font-size:.82rem"><input type="checkbox" id="grv_r" checked style="width:auto;margin-inline-end:6px"><span id="lblGrvRec">أوصي باستخدام تطبيق فحصي للآخرين 👍</span></label>
+      <button class="btn" id="grv_btn">نشر التقييم والتوصية ✓</button>
+      <button class="btn wa" type="button" id="rvShare">📲 مشاركة التطبيق</button>
+    </div>
+  </div>
+  <div id="rvl"></div>
+</section>
+<section class="pn" id="t-qry"><div class="ph"><h2 id="hQry">💬 استفسارات المستخدمين</h2><p id="pQry">الأسئلة المحوّلة من المساعد الذكي. ردّك يصل صاحب السؤال فوراً.</p></div><div id="qyl"></div></section>
+<section class="pn" id="t-usr"><div class="ph"><h2 id="hUsr">👥 المستخدمون</h2><p id="pUsr">وافق على حسابات الفاحصين أو أوقفها.</p></div><div id="usl"></div></section>
+
+<!-- 13. الملف الشخصي وإعدادات الحساب والتقارير المحفوظة -->
+<section class="pn" id="t-prof">
+  <div class="ph"><h2 id="hProf">⚙️ الملف الشخصي وإعدادات الحساب</h2><p id="pProf">تعديل بياناتك الشخصية، إدارة التقارير والطلبات المحفوظة، ومشاركة التطبيق.</p></div>
+  <div class="prof-head">
+    <div class="av-circle" id="pav">👤</div>
+    <div>
+      <b id="pnm" style="font-size:1.1rem;display:block">—</b>
+      <span class="bd" id="prl">—</span>
+      <small id="pstat" style="color:var(--mu);display:block;margin-top:4px">—</small>
+    </div>
+  </div>
+
+  <div class="fg">
+    <div class="f"><label for="p_name" id="lblPname">الاسم واللقب</label><input id="p_name"></div>
+    <div class="f"><label for="p_phone" id="lblPphone">رقم الهاتف</label><input id="p_phone" dir="ltr" inputmode="tel"></div>
+    <div class="f"><label for="p_wil" id="lblPwil">الولاية</label><select id="p_wil"></select></div>
+    <div class="f"><label for="p_bio" id="lblPbio">نبذة / تخصص (اختياري)</label><input id="p_bio" placeholder="مثال: مختص فحص هيكل ومحركات"></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="p_save">💾 حفظ التعديلات</button>
+    <button class="btn alt" id="p_pw">🔑 تغيير كلمة السر</button>
+  </div>
+
+  <div class="oc" style="margin-top:16px;border-color:var(--purp)">
+    <b id="bShareApp">📲 أعجبتك الخدمة؟ شارك التطبيق وأوصِ به</b>
+    <small id="sShareApp">ساهم في حماية المشترين من الغش عبر مشاركة رابط تطبيق «فحصي» مع أصدقائك.</small>
+    <div class="row">
+      <button class="btn" id="sh_app">📤 مشاركة التطبيق</button>
+      <button class="btn wa" id="wa_app">💬 توصية عبر واتساب</button>
+      <button class="btn alt" id="cp_app">📋 نسخ رسالة التوصية</button>
+    </div>
+  </div>
+
+  <h3 id="hSaved" style="margin-top:16px">🗂️ التقارير والطلبات المحفوظة</h3>
+  <p id="pSaved" style="color:var(--mu);font-size:.82rem;margin-bottom:8px">يمكنك الرجوع لأي تقرير محفوظ أو طلب لتعديله أو تنزيله.</p>
+  <div id="saved_list"></div>
+</section>
+</main>
+
+<!-- نافذة تعديل الطلب -->
+<div id="edOrdModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:94;align-items:center;justify-content:center;padding:16px">
+  <div class="bx" style="max-width:440px;width:100%;max-height:88vh;overflow:auto">
+    <h3 id="hEdOrd">✏️ تعديل بيانات الطلب</h3>
+    <p id="pEdOrd" style="color:var(--mu);font-size:.82rem;margin:4px 0 12px">صحّح أي خطأ في بيانات السيارة أو مكان اللقاء أو الموعد.</p>
+    <input type="hidden" id="ed_id">
+    <div class="fg" style="grid-template-columns:1fr">
+      <div class="f"><label for="ed_m">الماركة والموديل / Brand & Model</label><input id="ed_m"></div>
+      <div class="f"><label for="ed_y">سنة الصنع / Year</label><select id="ed_y"></select></div>
+      <div class="f"><label for="ed_w">الولاية / Wilaya</label><select id="ed_w"></select></div>
+      <div class="f"><label for="ed_sv">نوع الخدمة / Service</label><select id="ed_sv"></select></div>
+      <div class="f"><label for="ed_pl">مكان اللقاء / Meeting Place</label><input id="ed_pl"></div>
+      <div class="f"><label for="ed_dt">الموعد المناسب / Date & Time</label><input id="ed_dt" type="datetime-local"></div>
+      <div class="f"><label for="ed_note">ملاحظات إضافية / Notes</label><input id="ed_note"></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="ed_save">💾 حفظ التعديل</button>
+      <button class="btn alt" id="ed_close">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- مركز الإشعارات -->
+<div id="nt" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:92;align-items:center;justify-content:center;padding:16px"><div class="bx" style="max-width:420px;width:100%;max-height:80vh;overflow:auto"><h3 id="hNt">🔔 الإشعارات</h3><div id="nl" style="margin:10px 0"></div><div class="row"><button class="btn alt" id="nrd">تعليم الكل كمقروء</button><button class="btn alt" id="nbr">تفعيل إشعارات المتصفح</button><button class="btn" id="nx">إغلاق</button></div></div></div>
+
+<!-- المساعد الذكي -->
+<button id="cb" aria-label="المساعد">🤖</button>
+<div id="cw"><div class="chh"><b id="bBot">🤖 مساعد فحصي</b><button class="sm" id="cx">✕</button></div><div id="cm"></div><div id="cc"></div><div class="chi"><input id="ci" placeholder="اسأل عن التطبيق..."><button class="btn" id="cs" style="flex:0;min-width:56px;padding:8px">➤</button><button class="btn alt" id="cq" title="إرسال للإدارة" style="flex:0;min-width:48px;padding:8px">📨</button></div></div>
+
+<!-- التحقق من تقرير -->
+<div id="vfo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:96;align-items:center;justify-content:center;padding:16px"><div class="bx" style="max-width:420px;width:100%;max-height:85vh;overflow:auto"><h3 id="hVf">🔎 التحقق من تقرير</h3><p id="pVf" style="color:var(--mu);font-size:.82rem;margin:6px 0">أدخل رمز التوثيق (مثال: FH-AB12-CD34-EF56) للتأكد من أصالة التقرير وأنه لم يُعدَّل.</p><input id="vfc" dir="ltr" placeholder="FH-XXXX-XXXX-XXXX"><div class="row"><button class="btn" id="vfg">تحقق</button><button class="btn alt" id="vfx">إغلاق</button></div><div id="vfr" style="margin-top:12px"></div></div></div>
+
+<!-- شاشة الدخول الأولى مع خانة التبديل بين العربية والإنجليزية -->
+<div id="au"><div class="bx">
+  <div class="au-lang-bar">
+    <span id="auLangLbl">🌐 لغة التطبيق / Language:</span>
+    <div class="lang-switch" id="langAuth" role="group" aria-label="تبديل اللغة / Switch Language">
+      <button type="button" data-lang="ar" class="on">العربية</button>
+      <button type="button" data-lang="en">English</button>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <div class="logo-box" style="width:74px;height:74px;border-radius:20px;margin:0 auto 8px">
+      <svg width="54" height="54" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="aShield" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#22d3c5"/></linearGradient></defs><path d="M256 44 L434 114 V248 C434 364 358 444 256 476 C154 444 78 364 78 248 V114 Z" fill="url(#aShield)"/><path d="M256 72 L408 132 V248 C408 348 342 418 256 446 C170 418 104 348 104 248 V132 Z" fill="#090712"/><path d="M148 226 C176 176 214 160 256 160 C298 160 336 176 364 226" fill="none" stroke="#be185d" stroke-width="14" stroke-linecap="round"/><path d="M174 272 L232 330 L352 192" fill="none" stroke="#22d3c5" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h1 id="auTitle" style="font-size:1.85rem;font-weight:900;line-height:1.1;background:linear-gradient(90deg,#fff,#e9d5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">فحصي</h1>
+    <small style="color:var(--em);font-weight:800;letter-spacing:1.6px;font-size:.75rem">AUTOCHECK DZ</small>
+  </div>
+  <div class="tabs" id="ents">
+    <button data-e="client" id="entClient">🚗 دخول الزبون</button>
+    <button data-e="provider" id="entProv">🧰 دخول الفاحص</button>
+    <button data-e="admin" id="entAdm">👑 دخول المؤسسة</button>
+  </div>
+  <div class="tabs">
+    <button id="tin" class="on">تسجيل الدخول</button>
+    <button id="tup">إنشاء حساب</button>
+  </div>
+  <div class="fg" style="grid-template-columns:1fr">
+    <div class="f" id="gr"><label for="ar" id="lblAr">نوع الحساب</label><select id="ar"><option value="client" id="optClient">طالب خدمة (أريد فحص سيارة)</option><option value="provider" id="optProv">مقدّم خدمة (فاحص / ميكانيكي)</option></select></div>
+    <div class="f" id="gn"><label for="an" id="lblAn">الاسم واللقب</label><input id="an" autocomplete="name"></div>
+    <div class="f"><label for="ap" id="lblAp">رقم الهاتف</label><input id="ap" inputmode="tel" dir="ltr" placeholder="0555123456" autocomplete="tel"></div>
+    <div class="f" id="gw"><label for="aw" id="lblAw">الولاية</label><select id="aw"></select></div>
+    <div class="f"><label for="apw" id="lblApw">كلمة السر</label><input id="apw" type="password" autocomplete="current-password"></div>
+  </div>
+  <div class="row"><button class="btn" id="ago">دخول</button></div>
+  <div class="row"><button class="btn alt" id="auVid">🎬 شاهد الفيديو التوضيحي (HD)</button></div>
+  <div class="row">
+    <button class="btn alt" id="qvf">🔎 تحقق من تقرير موثّق</button>
+    <button class="btn alt" id="qadm">👑 دخول المؤسسة (تجريبي)</button>
+  </div>
+  <p class="hint" id="auHint">نسخة تجريبية MVP · حساب المؤسسة للتجربة: admin / admin123</p>
+</div></div>
+
+<!-- مشغل الفيديو التوضيحي الشامل عالي الدقة -->
+<div id="vidModal" role="dialog" aria-label="فيديو توضيحي لتطبيق فحصي">
+  <div class="vid-shell">
+    <div class="vid-top">
+      <b><span id="vidHead">🎬 الدليل المرئي لتطبيق فحصي</span> <span class="hd-badge">1080p HD</span></b>
+      <div style="display:flex;gap:6px">
+        <button class="sm" id="vidVoice" title="تشغيل/كتم التعليق الصوتي">🔊 صوت</button>
+        <button class="sm" id="vidClose">✕ إغلاق</button>
+      </div>
+    </div>
+    <div class="vid-screen">
+      <canvas id="vidCanvas"></canvas>
+      <div class="vid-sub" id="vidSub">مرحباً بك في تطبيق فحصي — منصتك الموثوقة لفحص السيارات في الجزائر</div>
+    </div>
+    <div class="vid-ctrl">
+      <div class="vid-prog-wrap">
+        <span id="vidTime">00:00</span>
+        <input type="range" id="vidProg" min="0" max="1000" value="0">
+        <span>00:48</span>
+      </div>
+      <div class="vid-btns">
+        <button class="sm" id="vidPlay">⏸ إيقاف</button>
+        <div class="vid-chaps" id="vidChaps">
+          <button data-c="0" class="on">1. نظرة عامة</button>
+          <button data-c="1">2. رحلة الزبون</button>
+          <button data-c="2">3. رحلة الفاحص</button>
+          <button data-c="3">4. دور المؤسسة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة حوار -->
+<div id="md" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:90;align-items:center;justify-content:center;padding:16px"><div class="bx" style="max-width:360px;width:100%"><p id="mm" style="margin-bottom:10px;font-weight:700"></p><input id="mi" type="password" inputmode="numeric" autocomplete="off" style="margin-bottom:10px"><div class="row" style="margin:0"><button class="btn" id="mo">موافق</button><button class="btn alt" id="mc">إلغاء</button></div></div></div>
+<div id="vw" role="dialog" aria-label="عرض 360"><img id="vi" alt=""><b id="vl"></b><input type="range" id="vs" min="0" value="0"><div class="row"><button class="sm" id="vp">⏸</button><button class="sm" id="vx">✕ إغلاق</button></div></div>
+<nav id="nav"></nav>
+<div class="toast" id="ts" role="status"></div>
+
+<script src="data.js"></script>
+<script src="inspection.js"></script>
+<script src="orders.js"></script>
+<script src="guide-and-ui.js"></script>
+<script>
+fillCar();drawBody();drawChk();drawPh();boot();applyLang(curLang,false);
+</script>
+</body>
+</html>
